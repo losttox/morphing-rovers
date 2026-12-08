@@ -1,6 +1,7 @@
 #include "utils/evaluator_client.h"
 #include "utils/timer.h"
 #include "optimizer/random_search.h"
+#include "optimizer/evolution_strategy.h"
 
 #include <filesystem>
 #include <cstdlib>
@@ -16,6 +17,7 @@ struct Arguments {
     std::filesystem::path root = std::filesystem::current_path();
     std::string algorithm = "baseline";
     morphing::SearchOptions search;
+    morphing::EvolutionOptions evolution;
 };
 
 Arguments parseArguments(int argc, char** argv) {
@@ -23,8 +25,10 @@ Arguments parseArguments(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         const std::string option = argv[i];
         if (option == "--help" || option == "-h") {
-            std::cout << "Usage: morphing_optimizer [--root PATH] [--algorithm baseline|random] "
-                         "[--budget N] [--seed N] [--checkpoint-interval N]\n";
+            std::cout << "Usage: morphing_optimizer [--root PATH] [--algorithm baseline|random|es] "
+                         "[--budget N] [--seed N] [--checkpoint-interval N] [--resume STATE] "
+                         "[--mask-sigma FRACTION] [--network-sigma FRACTION] "
+                         "[--adaptation-window N]\n";
             std::exit(0);
         }
         if (i + 1 >= argc) throw std::invalid_argument("Missing value after " + option);
@@ -34,10 +38,15 @@ Arguments parseArguments(int argc, char** argv) {
         else if (option == "--budget") arguments.search.evaluationBudget = std::stoull(value);
         else if (option == "--seed") arguments.search.seed = std::stoull(value);
         else if (option == "--checkpoint-interval") arguments.search.checkpointInterval = std::stoull(value);
+        else if (option == "--resume") arguments.search.resumeState = value;
+        else if (option == "--mask-sigma") arguments.evolution.maskSigmaFraction = std::stod(value);
+        else if (option == "--network-sigma") arguments.evolution.networkSigmaFraction = std::stod(value);
+        else if (option == "--adaptation-window") arguments.evolution.adaptationWindow = std::stoull(value);
         else throw std::invalid_argument("Unknown option: " + option);
     }
-    if (arguments.algorithm != "baseline" && arguments.algorithm != "random") {
-        throw std::invalid_argument("Algorithm must be 'baseline' or 'random' at this stage");
+    if (arguments.algorithm != "baseline" && arguments.algorithm != "random" &&
+        arguments.algorithm != "es") {
+        throw std::invalid_argument("Algorithm must be 'baseline', 'random', or 'es'");
     }
     return arguments;
 }
@@ -78,14 +87,27 @@ int main(int argc, char** argv) {
             return 0;
         }
 
-        morphing::RandomSearch search;
-        const auto result = search.run(evaluator, baseline, arguments.search);
-        std::cout << "algorithm: random_search\n"
-                  << "seed: " << arguments.search.seed << '\n'
-                  << "budget: " << arguments.search.evaluationBudget << '\n'
-                  << "evaluations: " << result.evaluations << '\n'
-                  << "best_fitness: " << result.bestFitness << '\n'
-                  << "elapsed_seconds: " << result.elapsedSeconds << '\n';
+        if (arguments.algorithm == "random") {
+            morphing::RandomSearch search;
+            const auto result = search.run(evaluator, baseline, arguments.search);
+            std::cout << "algorithm: random_search\n"
+                      << "seed: " << arguments.search.seed << '\n'
+                      << "budget: " << arguments.search.evaluationBudget << '\n'
+                      << "evaluations: " << result.evaluations << '\n'
+                      << "best_fitness: " << result.bestFitness << '\n'
+                      << "elapsed_seconds: " << result.elapsedSeconds << '\n';
+        } else {
+            auto evolutionOptions = arguments.evolution;
+            evolutionOptions.search = arguments.search;
+            morphing::EvolutionStrategy search;
+            const auto result = search.run(evaluator, baseline, evolutionOptions);
+            std::cout << "algorithm: evolution_strategy\n"
+                      << "seed: " << arguments.search.seed << '\n'
+                      << "budget: " << arguments.search.evaluationBudget << '\n'
+                      << "evaluations: " << result.evaluations << '\n'
+                      << "best_fitness: " << result.bestFitness << '\n'
+                      << "elapsed_seconds: " << result.elapsedSeconds << '\n';
+        }
         return 0;
     } catch (const std::exception& error) {
         std::cerr << "morphing optimizer: " << error.what() << '\n';
