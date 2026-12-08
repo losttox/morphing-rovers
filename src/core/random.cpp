@@ -1,6 +1,7 @@
 #include "core/random.h"
 
 #include <stdexcept>
+#include <sstream>
 
 namespace morphing {
 
@@ -21,6 +22,18 @@ bool Random::event(double probability) {
         throw std::invalid_argument("event() probability must be in [0, 1]");
     }
     return std::bernoulli_distribution(probability)(engine_);
+}
+
+std::string Random::serializeState() const {
+    std::ostringstream output;
+    output << engine_;
+    return output.str();
+}
+
+void Random::restoreState(const std::string& state) {
+    std::istringstream input(state);
+    input >> engine_;
+    if (!input) throw std::invalid_argument("Invalid random generator checkpoint state");
 }
 
 }  // namespace morphing

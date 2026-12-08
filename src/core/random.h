@@ -2,6 +2,7 @@
 
 #include <cstdint>
 #include <random>
+#include <string>
 
 namespace morphing {
 
@@ -13,6 +14,8 @@ public:
     double uniform(double low, double high);
     double normal(double mean = 0.0, double standardDeviation = 1.0);
     bool event(double probability);
+    std::string serializeState() const;
+    void restoreState(const std::string& state);
 
 private:
     std::mt19937_64 engine_;

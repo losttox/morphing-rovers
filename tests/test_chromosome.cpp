@@ -45,5 +45,13 @@ int main() {
     const auto sampleB = Chromosome::random(bounds, second.engine());
     assert(sampleA.values() == sampleB.values());
     sampleA.validate(bounds);
+
+    Random continuing(17);
+    static_cast<void>(continuing.uniform(-1.0, 1.0));
+    const auto randomState = continuing.serializeState();
+    const double expectedNext = continuing.uniform(-1.0, 1.0);
+    Random restored(0);
+    restored.restoreState(randomState);
+    assert(restored.uniform(-1.0, 1.0) == expectedNext);
     return 0;
 }
