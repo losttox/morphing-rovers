@@ -9,7 +9,10 @@ add_executable(morphing_optimizer
     src/main.cpp
     src/core/chromosome.cpp
     src/core/random.cpp
+    src/optimizer/selection.cpp
+    src/optimizer/random_search.cpp
     src/utils/evaluator_client.cpp
+    src/utils/file_io.cpp
     src/utils/timer.cpp
 )
 target_include_directories(morphing_optimizer PRIVATE src)
@@ -19,7 +22,15 @@ if(BUILD_TESTING)
     add_executable(test_chromosome
         tests/test_chromosome.cpp
         src/core/chromosome.cpp
+        src/core/random.cpp
     )
     target_include_directories(test_chromosome PRIVATE src)
     add_test(NAME chromosome_validation COMMAND test_chromosome)
+
+    add_executable(test_selection
+        tests/test_selection.cpp
+        src/optimizer/selection.cpp
+    )
+    target_include_directories(test_selection PRIVATE src)
+    add_test(NAME fitness_selection COMMAND test_selection)
 endif()
