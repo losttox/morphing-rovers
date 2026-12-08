@@ -23,6 +23,7 @@ public:
     EvaluatorClient& operator=(const EvaluatorClient&) = delete;
 
     const ProblemBounds& bounds() const noexcept { return bounds_; }
+    const std::filesystem::path& projectRoot() const noexcept { return projectRoot_; }
     EvaluatedChromosome example();
     double evaluate(const Chromosome& chromosome);
     void save(const std::string& name, const Chromosome& chromosome, double fitness);
@@ -31,6 +32,7 @@ public:
 
 private:
     struct Process;
+    std::filesystem::path projectRoot_;
     std::unique_ptr<Process> process_;
     ProblemBounds bounds_;
     std::uint64_t nextRequestId_ = 1;

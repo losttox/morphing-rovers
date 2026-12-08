@@ -257,7 +257,8 @@ struct EvaluatorClient::Process {
 };
 
 EvaluatorClient::EvaluatorClient(const std::filesystem::path& projectRoot)
-    : process_(std::make_unique<Process>(std::filesystem::absolute(projectRoot))) {
+    : projectRoot_(std::filesystem::absolute(projectRoot)),
+      process_(std::make_unique<Process>(projectRoot_)) {
     const auto id = nextId();
     const auto response = splitTabs(request("INFO\t" + std::to_string(id)));
     ensureOk(response, "BOUNDS", id);
