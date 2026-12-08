@@ -1,6 +1,8 @@
 .venv/
 /build/
 /results/checkpoints/*.npz
+/results/checkpoints/*.state
+/results/checkpoints/*.state.tmp
 **/__pycache__/
 *.py[cod]
 .env
