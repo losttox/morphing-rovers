@@ -1,5 +1,6 @@
 .venv/
 /build/
+/build-*/
 /results/checkpoints/*.npz
 /results/checkpoints/*.state
 /results/checkpoints/*.state.tmp
