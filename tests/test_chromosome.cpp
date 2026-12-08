@@ -1,4 +1,5 @@
 #include "core/chromosome.h"
+#include "core/random.h"
 
 #include <cassert>
 #include <stdexcept>
@@ -37,5 +38,12 @@ int main() {
         rejectedFractionalInteger = true;
     }
     assert(rejectedFractionalInteger);
+
+    Random first(2026);
+    Random second(2026);
+    const auto sampleA = Chromosome::random(bounds, first.engine());
+    const auto sampleB = Chromosome::random(bounds, second.engine());
+    assert(sampleA.values() == sampleB.values());
+    sampleA.validate(bounds);
     return 0;
 }
