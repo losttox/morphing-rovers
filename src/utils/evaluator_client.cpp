@@ -21,15 +21,17 @@
 #include <unistd.h>
 #endif
 
+using namespace std;
+
 namespace morphing {
 namespace {
 
-std::vector<std::string> splitTabs(const std::string& line) {
-    std::vector<std::string> fields;
-    std::size_t start = 0;
+vector<string> splitTabs(const string& line) {
+    vector<string> fields;
+    size_t start = 0;
     while (true) {
         const auto separator = line.find('\t', start);
-        if (separator == std::string::npos) {
+        if (separator == string::npos) {
             fields.emplace_back(line.substr(start));
             break;
         }
@@ -39,70 +41,70 @@ std::vector<std::string> splitTabs(const std::string& line) {
     return fields;
 }
 
-std::vector<double> parseCsv(const std::string& text, std::size_t expected) {
-    std::vector<double> values;
+vector<double> parseCsv(const string& text, size_t expected) {
+    vector<double> values;
     values.reserve(expected);
-    std::istringstream input(text);
-    input.imbue(std::locale::classic());
-    std::string item;
-    while (std::getline(input, item, ',')) {
-        std::size_t used = 0;
+    istringstream input(text);
+    input.imbue(locale::classic());
+    string item;
+    while (getline(input, item, ',')) {
+        size_t used = 0;
         double value = 0.0;
         try {
-            value = std::stod(item, &used);
-        } catch (const std::exception&) {
-            throw std::runtime_error("Python bridge returned a non-numeric chromosome value");
+            value = stod(item, &used);
+        } catch (const exception&) {
+            throw runtime_error("Python bridge returned a non-numeric chromosome value");
         }
-        if (used != item.size() || !std::isfinite(value)) {
-            throw std::runtime_error("Python bridge returned an invalid chromosome value");
+        if (used != item.size() || !isfinite(value)) {
+            throw runtime_error("Python bridge returned an invalid chromosome value");
         }
         values.push_back(value);
     }
     if (values.size() != expected) {
-        throw std::runtime_error("Python bridge returned the wrong chromosome length");
+        throw runtime_error("Python bridge returned the wrong chromosome length");
     }
     return values;
 }
 
-std::string csv(const Chromosome& chromosome) {
-    std::ostringstream output;
-    output.imbue(std::locale::classic());
-    output << std::setprecision(17);
+string csv(const Chromosome& chromosome) {
+    ostringstream output;
+    output.imbue(locale::classic());
+    output << setprecision(17);
     const auto& values = chromosome.values();
-    for (std::size_t i = 0; i < values.size(); ++i) {
+    for (size_t i = 0; i < values.size(); ++i) {
         if (i) output << ',';
         output << values[i];
     }
     return output.str();
 }
 
-double parseFitness(const std::string& field) {
-    std::size_t used = 0;
+double parseFitness(const string& field) {
+    size_t used = 0;
     double value = 0.0;
     try {
-        value = std::stod(field, &used);
-    } catch (const std::exception&) {
-        throw std::runtime_error("Python bridge returned an invalid fitness");
+        value = stod(field, &used);
+    } catch (const exception&) {
+        throw runtime_error("Python bridge returned an invalid fitness");
     }
-    if (used != field.size() || !std::isfinite(value)) {
-        throw std::runtime_error("Python bridge returned a non-finite fitness");
+    if (used != field.size() || !isfinite(value)) {
+        throw runtime_error("Python bridge returned a non-finite fitness");
     }
     return value;
 }
 
-void ensureOk(const std::vector<std::string>& fields, const std::string& responseType,
-              std::uint64_t requestId) {
-    if (fields.size() >= 4 && fields[0] == "RESULT" && fields[1] == std::to_string(requestId) &&
+void ensureOk(const vector<string>& fields, const string& responseType,
+              uint64_t requestId) {
+    if (fields.size() >= 4 && fields[0] == "RESULT" && fields[1] == to_string(requestId) &&
         fields[2] == "ERR") {
-        throw std::runtime_error("Evaluator error: " + fields[3]);
+        throw runtime_error("Evaluator error: " + fields[3]);
     }
     if (fields.size() < 3 || fields[0] != responseType ||
-        fields[1] != std::to_string(requestId) || fields[2] != "OK") {
-        throw std::runtime_error("Unexpected response from Python evaluator");
+        fields[1] != to_string(requestId) || fields[2] != "OK") {
+        throw runtime_error("Unexpected response from Python evaluator");
     }
 }
 
-}  // namespace
+}
 
 struct EvaluatorClient::Process {
 #ifdef _WIN32
@@ -114,9 +116,9 @@ struct EvaluatorClient::Process {
     int output = -1;
     pid_t process = -1;
 #endif
-    std::string buffered;
+    string buffered;
 
-    Process(const std::filesystem::path& projectRoot) {
+    Process(const filesystem::path& projectRoot) {
 #ifdef _WIN32
         SECURITY_ATTRIBUTES security{sizeof(SECURITY_ATTRIBUTES), nullptr, TRUE};
         HANDLE childOutput = nullptr;
@@ -128,18 +130,18 @@ struct EvaluatorClient::Process {
             closeHandles(childOutput, childInput);
             if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
             if (output != INVALID_HANDLE_VALUE) CloseHandle(output);
-            throw std::runtime_error("Could not create evaluator pipes");
+            throw runtime_error("Could not create evaluator pipes");
         }
 
         const auto python = projectRoot / ".venv" / "Scripts" / "python.exe";
         const auto script = projectRoot / "evaluator" / "evaluate.py";
-        if (!std::filesystem::exists(python) || !std::filesystem::exists(script)) {
+        if (!filesystem::exists(python) || !filesystem::exists(script)) {
             closeHandles(childOutput, childInput);
             CloseHandle(input);
             CloseHandle(output);
-            throw std::runtime_error("Python venv or evaluator script is missing");
+            throw runtime_error("Python venv or evaluator script is missing");
         }
-        std::wstring command = L"\"" + python.wstring() + L"\" -u \"" + script.wstring() + L"\"";
+        wstring command = L"\"" + python.wstring() + L"\" -u \"" + script.wstring() + L"\"";
         STARTUPINFOW startup{};
         startup.cb = sizeof(startup);
         startup.dwFlags = STARTF_USESTDHANDLES;
@@ -152,7 +154,7 @@ struct EvaluatorClient::Process {
             closeHandles(childOutput, childInput);
             CloseHandle(input);
             CloseHandle(output);
-            throw std::runtime_error("Could not start the Python evaluator process");
+            throw runtime_error("Could not start the Python evaluator process");
         }
         CloseHandle(childOutput);
         CloseHandle(childInput);
@@ -162,11 +164,11 @@ struct EvaluatorClient::Process {
         int toChild[2] = {-1, -1};
         int fromChild[2] = {-1, -1};
         if (pipe(toChild) != 0 || pipe(fromChild) != 0) {
-            throw std::runtime_error("Could not create evaluator pipes");
+            throw runtime_error("Could not create evaluator pipes");
         }
         process = fork();
         if (process < 0) {
-            throw std::runtime_error("Could not fork the Python evaluator process");
+            throw runtime_error("Could not fork the Python evaluator process");
         }
         if (process == 0) {
             dup2(toChild[0], STDIN_FILENO);
@@ -194,30 +196,30 @@ struct EvaluatorClient::Process {
     }
 #endif
 
-    void writeLine(const std::string& line) {
-        const std::string payload = line + "\n";
-        std::size_t offset = 0;
+    void writeLine(const string& line) {
+        const string payload = line + "\n";
+        size_t offset = 0;
         while (offset < payload.size()) {
 #ifdef _WIN32
             DWORD written = 0;
-            const DWORD amount = static_cast<DWORD>(std::min<std::size_t>(payload.size() - offset, 1u << 20));
+            const DWORD amount = static_cast<DWORD>(min<size_t>(payload.size() - offset, 1u << 20));
             if (!WriteFile(input, payload.data() + offset, amount, &written, nullptr) || written == 0) {
-                throw std::runtime_error("Could not write to the Python evaluator");
+                throw runtime_error("Could not write to the Python evaluator");
             }
             offset += written;
 #else
             const auto written = write(input, payload.data() + offset, payload.size() - offset);
-            if (written <= 0) throw std::runtime_error("Could not write to the Python evaluator");
-            offset += static_cast<std::size_t>(written);
+            if (written <= 0) throw runtime_error("Could not write to the Python evaluator");
+            offset += static_cast<size_t>(written);
 #endif
         }
     }
 
-    std::string readLine() {
+    string readLine() {
         while (true) {
             const auto newline = buffered.find('\n');
-            if (newline != std::string::npos) {
-                std::string line = buffered.substr(0, newline);
+            if (newline != string::npos) {
+                string line = buffered.substr(0, newline);
                 buffered.erase(0, newline + 1);
                 if (!line.empty() && line.back() == '\r') line.pop_back();
                 return line;
@@ -226,13 +228,13 @@ struct EvaluatorClient::Process {
 #ifdef _WIN32
             DWORD received = 0;
             if (!ReadFile(output, chunk, sizeof(chunk), &received, nullptr) || received == 0) {
-                throw std::runtime_error("Python evaluator closed its output unexpectedly");
+                throw runtime_error("Python evaluator closed its output unexpectedly");
             }
             buffered.append(chunk, received);
 #else
             const auto received = read(output, chunk, sizeof(chunk));
-            if (received <= 0) throw std::runtime_error("Python evaluator closed its output unexpectedly");
-            buffered.append(chunk, static_cast<std::size_t>(received));
+            if (received <= 0) throw runtime_error("Python evaluator closed its output unexpectedly");
+            buffered.append(chunk, static_cast<size_t>(received));
 #endif
         }
     }
@@ -256,15 +258,15 @@ struct EvaluatorClient::Process {
     }
 };
 
-EvaluatorClient::EvaluatorClient(const std::filesystem::path& projectRoot)
-    : projectRoot_(std::filesystem::absolute(projectRoot)),
-      process_(std::make_unique<Process>(projectRoot_)) {
+EvaluatorClient::EvaluatorClient(const filesystem::path& projectRoot)
+    : projectRoot_(filesystem::absolute(projectRoot)),
+      process_(make_unique<Process>(projectRoot_)) {
     const auto id = nextId();
-    const auto response = splitTabs(request("INFO\t" + std::to_string(id)));
+    const auto response = splitTabs(request("INFO\t" + to_string(id)));
     ensureOk(response, "BOUNDS", id);
-    if (response.size() != 7) throw std::runtime_error("Python bridge returned malformed bounds");
-    const auto count = static_cast<std::size_t>(std::stoull(response[3]));
-    bounds_.integerCount = static_cast<std::size_t>(std::stoull(response[4]));
+    if (response.size() != 7) throw runtime_error("Python bridge returned malformed bounds");
+    const auto count = static_cast<size_t>(stoull(response[3]));
+    bounds_.integerCount = static_cast<size_t>(stoull(response[4]));
     bounds_.lower = parseCsv(response[5], count);
     bounds_.upper = parseCsv(response[6], count);
     bounds_.validate();
@@ -272,70 +274,70 @@ EvaluatorClient::EvaluatorClient(const std::filesystem::path& projectRoot)
 
 EvaluatorClient::~EvaluatorClient() { stop(); }
 
-std::string EvaluatorClient::request(const std::string& line) {
-    if (!process_) throw std::runtime_error("Evaluator process is not running");
+string EvaluatorClient::request(const string& line) {
+    if (!process_) throw runtime_error("Evaluator process is not running");
     process_->writeLine(line);
     return process_->readLine();
 }
 
 EvaluatedChromosome EvaluatorClient::example() {
     const auto id = nextId();
-    const auto response = splitTabs(request("EXAMPLE\t" + std::to_string(id)));
+    const auto response = splitTabs(request("EXAMPLE\t" + to_string(id)));
     ensureOk(response, "CHROMOSOME", id);
-    if (response.size() != 6) throw std::runtime_error("Python bridge returned malformed example");
-    const auto count = static_cast<std::size_t>(std::stoull(response[4]));
-    if (count != bounds_.lower.size()) throw std::runtime_error("Example chromosome length is incorrect");
+    if (response.size() != 6) throw runtime_error("Python bridge returned malformed example");
+    const auto count = static_cast<size_t>(stoull(response[4]));
+    if (count != bounds_.lower.size()) throw runtime_error("Example chromosome length is incorrect");
     Chromosome chromosome(parseCsv(response[5], count));
     chromosome.validate(bounds_);
-    return {std::move(chromosome), parseFitness(response[3])};
+    return {move(chromosome), parseFitness(response[3])};
 }
 
 double EvaluatorClient::evaluate(const Chromosome& chromosome) {
     chromosome.validate(bounds_);
     const auto id = nextId();
-    const auto line = "EVALUATE\t" + std::to_string(id) + "\t" +
-                      std::to_string(chromosome.size()) + "\t" + csv(chromosome);
+    const auto line = "EVALUATE\t" + to_string(id) + "\t" +
+                      to_string(chromosome.size()) + "\t" + csv(chromosome);
     const auto response = splitTabs(request(line));
     ensureOk(response, "RESULT", id);
-    if (response.size() != 4) throw std::runtime_error("Python bridge returned malformed fitness");
+    if (response.size() != 4) throw runtime_error("Python bridge returned malformed fitness");
     return parseFitness(response[3]);
 }
 
-void EvaluatorClient::save(const std::string& name, const Chromosome& chromosome, double fitness) {
+void EvaluatorClient::save(const string& name, const Chromosome& chromosome, double fitness) {
     chromosome.validate(bounds_);
     const auto id = nextId();
-    std::ostringstream score;
-    score.imbue(std::locale::classic());
-    score << std::setprecision(17) << fitness;
-    const auto line = "SAVE\t" + std::to_string(id) + "\t" + name + "\t" + score.str() + "\t" +
-                      std::to_string(chromosome.size()) + "\t" + csv(chromosome);
+    ostringstream score;
+    score.imbue(locale::classic());
+    score << setprecision(17) << fitness;
+    const auto line = "SAVE\t" + to_string(id) + "\t" + name + "\t" + score.str() + "\t" +
+                      to_string(chromosome.size()) + "\t" + csv(chromosome);
     const auto response = splitTabs(request(line));
     ensureOk(response, "RESULT", id);
-    if (response.size() != 4) throw std::runtime_error("Python bridge returned malformed save response");
+    if (response.size() != 4) throw runtime_error("Python bridge returned malformed save response");
 }
 
-EvaluatedChromosome EvaluatorClient::load(const std::string& name) {
+EvaluatedChromosome EvaluatorClient::load(const string& name) {
     const auto id = nextId();
-    const auto response = splitTabs(request("LOAD\t" + std::to_string(id) + "\t" + name));
+    const auto response = splitTabs(request("LOAD\t" + to_string(id) + "\t" + name));
     ensureOk(response, "CHROMOSOME", id);
-    if (response.size() != 6) throw std::runtime_error("Python bridge returned malformed checkpoint");
-    const auto count = static_cast<std::size_t>(std::stoull(response[4]));
-    if (count != bounds_.lower.size()) throw std::runtime_error("Checkpoint chromosome length is incorrect");
+    if (response.size() != 6) throw runtime_error("Python bridge returned malformed checkpoint");
+    const auto count = static_cast<size_t>(stoull(response[4]));
+    if (count != bounds_.lower.size()) throw runtime_error("Checkpoint chromosome length is incorrect");
     Chromosome chromosome(parseCsv(response[5], count));
     chromosome.validate(bounds_);
-    return {std::move(chromosome), parseFitness(response[3])};
+    return {move(chromosome), parseFitness(response[3])};
 }
 
 void EvaluatorClient::stop() {
     if (!process_) return;
     try {
         const auto id = nextId();
-        const auto response = splitTabs(request("QUIT\t" + std::to_string(id)));
+        const auto response = splitTabs(request("QUIT\t" + to_string(id)));
         ensureOk(response, "RESULT", id);
     } catch (...) {
-        // Process cleanup still runs if the bridge has already exited.
+
     }
     process_.reset();
 }
 
-}  // namespace morphing
+}

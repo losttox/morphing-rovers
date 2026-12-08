@@ -2,6 +2,8 @@
 
 #include "optimizer/optimizer.h"
 
+using namespace std;
+
 namespace morphing {
 
 struct EvaluatedChromosome;
@@ -10,7 +12,7 @@ struct EvolutionOptions {
     SearchOptions search;
     double maskSigmaFraction = 0.1;
     double networkSigmaFraction = 0.1;
-    std::size_t adaptationWindow = 10;
+    size_t adaptationWindow = 10;
 };
 
 class EvolutionStrategy {
@@ -19,4 +21,4 @@ public:
                      const EvolutionOptions& options) const;
 };
 
-}  // namespace morphing
+}

@@ -5,6 +5,8 @@
 #include <stdexcept>
 #include <vector>
 
+using namespace std;
+
 int main() {
     using namespace morphing;
 
@@ -12,20 +14,20 @@ int main() {
     bounds.lower.assign(kChromosomeSize, -100.0);
     bounds.upper.assign(kChromosomeSize, 100.0);
     bounds.integerCount = kIntegerParameters;
-    const std::size_t integerStart = kChromosomeSize - kIntegerParameters;
-    for (std::size_t i = integerStart; i < kChromosomeSize; ++i) {
+    const size_t integerStart = kChromosomeSize - kIntegerParameters;
+    for (size_t i = integerStart; i < kChromosomeSize; ++i) {
         bounds.lower[i] = 0.0;
         bounds.upper[i] = 6.0;
     }
 
-    Chromosome candidate(std::vector<double>(kChromosomeSize, 0.0));
+    Chromosome candidate(vector<double>(kChromosomeSize, 0.0));
     candidate.validate(bounds);
     assert(candidate.size() == 19'133);
 
     bool rejectedWrongLength = false;
     try {
-        Chromosome invalid(std::vector<double>(kChromosomeSize - 1, 0.0));
-    } catch (const std::invalid_argument&) {
+        Chromosome invalid(vector<double>(kChromosomeSize - 1, 0.0));
+    } catch (const invalid_argument&) {
         rejectedWrongLength = true;
     }
     assert(rejectedWrongLength);
@@ -34,7 +36,7 @@ int main() {
     bool rejectedFractionalInteger = false;
     try {
         candidate.validate(bounds);
-    } catch (const std::invalid_argument&) {
+    } catch (const invalid_argument&) {
         rejectedFractionalInteger = true;
     }
     assert(rejectedFractionalInteger);

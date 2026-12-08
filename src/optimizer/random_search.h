@@ -12,4 +12,4 @@ public:
                      const SearchOptions& options) const;
 };
 
-}  // namespace morphing
+}

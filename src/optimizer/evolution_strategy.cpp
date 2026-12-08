@@ -13,68 +13,70 @@
 #include <utility>
 #include <vector>
 
+using namespace std;
+
 namespace morphing {
 namespace {
 
-double rootMeanSquare(const std::vector<double>& values, std::size_t begin, std::size_t end) {
+double rootMeanSquare(const vector<double>& values, size_t begin, size_t end) {
     double sumSquares = 0.0;
-    for (std::size_t i = begin; i < end; ++i) sumSquares += values[i] * values[i];
-    return std::sqrt(sumSquares / static_cast<double>(end - begin));
+    for (size_t i = begin; i < end; ++i) sumSquares += values[i] * values[i];
+    return sqrt(sumSquares / static_cast<double>(end - begin));
 }
 
 Chromosome perturb(const Chromosome& parent, const ProblemBounds& bounds,
-                   std::size_t begin, std::size_t end,
-                   const std::vector<double>& steps, double direction) {
+                   size_t begin, size_t end,
+                   const vector<double>& steps, double direction) {
     auto values = parent.values();
-    for (std::size_t i = begin; i < end; ++i) {
+    for (size_t i = begin; i < end; ++i) {
         const double proposal = values[i] + direction * steps[i - begin];
-        values[i] = std::clamp(proposal, bounds.lower[i], bounds.upper[i]);
+        values[i] = clamp(proposal, bounds.lower[i], bounds.upper[i]);
     }
-    return Chromosome(std::move(values));
+    return Chromosome(move(values));
 }
 
-void updateSigma(double& sigma, double referenceScale, std::size_t attempts,
-                 std::size_t successes, std::size_t adaptationWindow) {
+void updateSigma(double& sigma, double referenceScale, size_t attempts,
+                 size_t successes, size_t adaptationWindow) {
     if (attempts < adaptationWindow) return;
-    // A simple one-fifth success rule, applied independently to each parameter block.
+
     const double successRate = static_cast<double>(successes) / static_cast<double>(attempts);
     sigma *= successRate > 0.2 ? 1.2 : 0.82;
-    sigma = std::clamp(sigma, referenceScale * 0.001, referenceScale * 0.5);
+    sigma = clamp(sigma, referenceScale * 0.001, referenceScale * 0.5);
 }
 
-}  // namespace
+}
 
 SearchResult EvolutionStrategy::run(EvaluatorClient& evaluator,
                                     const EvaluatedChromosome& baseline,
                                     const EvolutionOptions& options) const {
     const auto& search = options.search;
     if (search.evaluationBudget == 0) {
-        throw std::invalid_argument("Evolution Strategy needs a positive evaluation budget");
+        throw invalid_argument("Evolution Strategy needs a positive evaluation budget");
     }
     if (search.checkpointInterval == 0 || options.adaptationWindow == 0) {
-        throw std::invalid_argument("Checkpoint interval and adaptation window must be positive");
+        throw invalid_argument("Checkpoint interval and adaptation window must be positive");
     }
-    if (!std::isfinite(options.maskSigmaFraction) || options.maskSigmaFraction <= 0.0 ||
-        !std::isfinite(options.networkSigmaFraction) || options.networkSigmaFraction <= 0.0 ||
+    if (!isfinite(options.maskSigmaFraction) || options.maskSigmaFraction <= 0.0 ||
+        !isfinite(options.networkSigmaFraction) || options.networkSigmaFraction <= 0.0 ||
         options.maskSigmaFraction > 0.5 || options.networkSigmaFraction > 0.5) {
-        throw std::invalid_argument("Initial mutation fractions must be in (0, 0.5]");
+        throw invalid_argument("Initial mutation fractions must be in (0, 0.5]");
     }
     baseline.chromosome.validate(evaluator.bounds());
 
-    const std::size_t maskBegin = 0;
-    const std::size_t maskEnd = kMaskParameters;
-    const std::size_t networkBegin = maskEnd;
-    const std::size_t networkEnd = kChromosomeSize - kIntegerParameters;
+    const size_t maskBegin = 0;
+    const size_t maskEnd = kMaskParameters;
+    const size_t networkBegin = maskEnd;
+    const size_t networkEnd = kChromosomeSize - kIntegerParameters;
     const auto& exampleValues = baseline.chromosome.values();
-    const double maskScale = std::max(rootMeanSquare(exampleValues, maskBegin, maskEnd), 1e-12);
-    const double networkScale = std::max(rootMeanSquare(exampleValues, networkBegin, networkEnd), 1e-12);
+    const double maskScale = max(rootMeanSquare(exampleValues, maskBegin, maskEnd), 1e-12);
+    const double networkScale = max(rootMeanSquare(exampleValues, networkBegin, networkEnd), 1e-12);
 
     Random random(search.seed);
     Timer timer;
-    const std::string checkpointName = "es-seed-" + std::to_string(search.seed) + "-best";
-    const std::string stateName = "es-seed-" + std::to_string(search.seed) + "-state";
+    const string checkpointName = "es-seed-" + to_string(search.seed) + "-best";
+    const string stateName = "es-seed-" + to_string(search.seed) + "-state";
     SearchResult result{baseline.chromosome, baseline.fitness, 0, 0.0, {}};
-    std::size_t evaluationsAtStart = 0;
+    size_t evaluationsAtStart = 0;
     OptimizerState state;
     state.algorithm = "evolution_strategy";
     state.checkpointName = checkpointName;
@@ -88,11 +90,11 @@ SearchResult EvolutionStrategy::run(EvaluatorClient& evaluator,
         state = loadOptimizerState(evaluator.projectRoot(), search.resumeState);
         if (state.algorithm != "evolution_strategy" || state.seed != search.seed ||
             state.checkpointName != checkpointName) {
-            throw std::invalid_argument("Resume state does not match Evolution Strategy seed or checkpoint");
+            throw invalid_argument("Resume state does not match Evolution Strategy seed or checkpoint");
         }
         const auto saved = evaluator.load(checkpointName);
-        if (std::abs(saved.fitness - state.bestFitness) > 1e-10) {
-            throw std::runtime_error("Evolution Strategy checkpoint and state scores do not match");
+        if (abs(saved.fitness - state.bestFitness) > 1e-10) {
+            throw runtime_error("Evolution Strategy checkpoint and state scores do not match");
         }
         result.best = saved.chromosome;
         result.bestFitness = saved.fitness;
@@ -109,15 +111,15 @@ SearchResult EvolutionStrategy::run(EvaluatorClient& evaluator,
     bool checkpointDue = false;
     while (result.evaluations < search.evaluationBudget) {
         const bool mutateMask = state.nextBlockMask;
-        const std::size_t begin = mutateMask ? maskBegin : networkBegin;
-        const std::size_t end = mutateMask ? maskEnd : networkEnd;
+        const size_t begin = mutateMask ? maskBegin : networkBegin;
+        const size_t end = mutateMask ? maskEnd : networkEnd;
         const double sigma = mutateMask ? state.maskSigma : state.networkSigma;
-        std::vector<double> steps(end - begin);
+        vector<double> steps(end - begin);
         for (double& step : steps) step = random.normal(0.0, sigma);
 
         const Chromosome parent = result.best;
         const double parentFitness = result.bestFitness;
-        std::vector<HistoryPoint> pendingHistory;
+        vector<HistoryPoint> pendingHistory;
         const auto scoreCandidate = [&](const Chromosome& candidate) {
             const double fitness = evaluator.evaluate(candidate);
             ++result.evaluations;
@@ -136,7 +138,7 @@ SearchResult EvolutionStrategy::run(EvaluatorClient& evaluator,
         checkpointDue = checkpointDue ||
                         (result.evaluations % search.checkpointInterval == 0);
 
-        // Evaluate the mirrored candidate from the same parent to reduce mutation-direction bias.
+
         if (result.evaluations < search.evaluationBudget) {
             const Chromosome negative = perturb(parent, evaluator.bounds(), begin, end, steps, -1.0);
             scoreCandidate(negative);
@@ -189,4 +191,4 @@ SearchResult EvolutionStrategy::run(EvaluatorClient& evaluator,
     return result;
 }
 
-}  // namespace morphing
+}

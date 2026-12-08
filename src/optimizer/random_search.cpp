@@ -11,37 +11,39 @@
 #include <utility>
 #include <cmath>
 
+using namespace std;
+
 namespace morphing {
 
 SearchResult RandomSearch::run(EvaluatorClient& evaluator,
                                const EvaluatedChromosome& baseline,
                                const SearchOptions& options) const {
     if (options.evaluationBudget == 0) {
-        throw std::invalid_argument("Random Search needs a positive evaluation budget");
+        throw invalid_argument("Random Search needs a positive evaluation budget");
     }
     if (options.checkpointInterval == 0) {
-        throw std::invalid_argument("Checkpoint interval must be positive");
+        throw invalid_argument("Checkpoint interval must be positive");
     }
     baseline.chromosome.validate(evaluator.bounds());
 
     Random random(options.seed);
     Timer timer;
-    const std::string checkpointName = "random-seed-" + std::to_string(options.seed) + "-best";
-    const std::string stateName = "random-seed-" + std::to_string(options.seed) + "-state";
+    const string checkpointName = "random-seed-" + to_string(options.seed) + "-best";
+    const string stateName = "random-seed-" + to_string(options.seed) + "-state";
     SearchResult result{baseline.chromosome, baseline.fitness, 0, 0.0, {}};
-    std::size_t firstEvaluation = 1;
-    std::size_t evaluationsAtStart = 0;
+    size_t firstEvaluation = 1;
+    size_t evaluationsAtStart = 0;
     double elapsedBeforeResume = 0.0;
 
     if (!options.resumeState.empty()) {
         const auto state = loadOptimizerState(evaluator.projectRoot(), options.resumeState);
         if (state.algorithm != "random_search" || state.seed != options.seed ||
             state.checkpointName != checkpointName) {
-            throw std::invalid_argument("Resume state does not match Random Search seed or checkpoint");
+            throw invalid_argument("Resume state does not match Random Search seed or checkpoint");
         }
         const auto saved = evaluator.load(checkpointName);
-        if (std::abs(saved.fitness - state.bestFitness) > 1e-10) {
-            throw std::runtime_error("Random Search checkpoint and state scores do not match");
+        if (abs(saved.fitness - state.bestFitness) > 1e-10) {
+            throw runtime_error("Random Search checkpoint and state scores do not match");
         }
         result.best = saved.chromosome;
         result.bestFitness = saved.fitness;
@@ -61,13 +63,13 @@ SearchResult RandomSearch::run(EvaluatorClient& evaluator,
         saveOptimizerState(evaluator.projectRoot(), stateName, initialState);
     }
 
-    for (std::size_t evaluation = firstEvaluation; evaluation <= options.evaluationBudget; ++evaluation) {
-        // This deliberately samples the legal box uniformly as a simple, transparent baseline.
-        // The seven categorical/integer genes are sampled as integers by Chromosome::random.
+    for (size_t evaluation = firstEvaluation; evaluation <= options.evaluationBudget; ++evaluation) {
+
+
         Chromosome candidate = Chromosome::random(evaluator.bounds(), random.engine());
         const double fitness = evaluator.evaluate(candidate);
         if (isBetterFitness(fitness, result.bestFitness)) {
-            result.best = std::move(candidate);
+            result.best = move(candidate);
             result.bestFitness = fitness;
         }
 
@@ -111,4 +113,4 @@ SearchResult RandomSearch::run(EvaluatorClient& evaluator,
     return result;
 }
 
-}  // namespace morphing
+}

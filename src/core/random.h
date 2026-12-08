@@ -4,21 +4,23 @@
 #include <random>
 #include <string>
 
+using namespace std;
+
 namespace morphing {
 
 class Random {
 public:
-    explicit Random(std::uint64_t seed) : engine_(seed) {}
+    explicit Random(uint64_t seed) : engine_(seed) {}
 
-    std::mt19937_64& engine() noexcept { return engine_; }
+    mt19937_64& engine() noexcept { return engine_; }
     double uniform(double low, double high);
     double normal(double mean = 0.0, double standardDeviation = 1.0);
     bool event(double probability);
-    std::string serializeState() const;
-    void restoreState(const std::string& state);
+    string serializeState() const;
+    void restoreState(const string& state);
 
 private:
-    std::mt19937_64 engine_;
+    mt19937_64 engine_;
 };
 
-}  // namespace morphing
+}

@@ -6,18 +6,20 @@
 #include <filesystem>
 #include <string>
 
+using namespace std;
+
 namespace morphing {
 
-void appendFitnessHistory(const std::filesystem::path& projectRoot,
-                          const std::string& algorithm, std::uint64_t seed,
+void appendFitnessHistory(const filesystem::path& projectRoot,
+                          const string& algorithm, uint64_t seed,
                           const HistoryPoint& point);
-void appendExperimentSummary(const std::filesystem::path& projectRoot,
-                             const std::string& algorithm, std::uint64_t seed,
-                             std::size_t evaluationBudget, double bestFitness,
-                             double elapsedSeconds, const std::string& notes);
-void saveOptimizerState(const std::filesystem::path& projectRoot, const std::string& name,
+void appendExperimentSummary(const filesystem::path& projectRoot,
+                             const string& algorithm, uint64_t seed,
+                             size_t evaluationBudget, double bestFitness,
+                             double elapsedSeconds, const string& notes);
+void saveOptimizerState(const filesystem::path& projectRoot, const string& name,
                         const OptimizerState& state);
-OptimizerState loadOptimizerState(const std::filesystem::path& projectRoot,
-                                  const std::string& name);
+OptimizerState loadOptimizerState(const filesystem::path& projectRoot,
+                                  const string& name);
 
-}  // namespace morphing
+}

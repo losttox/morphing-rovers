@@ -4,11 +4,13 @@
 #include <filesystem>
 #include <string>
 
+using namespace std;
+
 int main() {
     using namespace morphing;
 
-    const auto testRoot = std::filesystem::current_path() / "build" / "state-test-root";
-    std::filesystem::remove_all(testRoot);
+    const auto testRoot = filesystem::current_path() / "build" / "state-test-root";
+    filesystem::remove_all(testRoot);
 
     OptimizerState expected;
     expected.algorithm = "evolution_strategy";
@@ -43,6 +45,6 @@ int main() {
     assert(restored.networkSuccesses == expected.networkSuccesses);
     assert(restored.nextBlockMask == expected.nextBlockMask);
 
-    std::filesystem::remove_all(testRoot);
+    filesystem::remove_all(testRoot);
     return 0;
 }

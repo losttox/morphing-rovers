@@ -7,19 +7,21 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 namespace morphing {
 
 class EvaluatorClient;
 
 struct SearchOptions {
-    std::uint64_t seed = 1;
-    std::size_t evaluationBudget = 10;
-    std::size_t checkpointInterval = 1;
-    std::string resumeState;
+    uint64_t seed = 1;
+    size_t evaluationBudget = 10;
+    size_t checkpointInterval = 1;
+    string resumeState;
 };
 
 struct HistoryPoint {
-    std::size_t evaluation = 0;
+    size_t evaluation = 0;
     double bestFitness = 0.0;
     double elapsedSeconds = 0.0;
 };
@@ -27,26 +29,26 @@ struct HistoryPoint {
 struct SearchResult {
     Chromosome best;
     double bestFitness;
-    std::size_t evaluations = 0;
+    size_t evaluations = 0;
     double elapsedSeconds = 0.0;
-    std::vector<HistoryPoint> history;
+    vector<HistoryPoint> history;
 };
 
 struct OptimizerState {
-    std::string algorithm;
-    std::string checkpointName;
-    std::string randomState;
-    std::uint64_t seed = 0;
-    std::size_t evaluations = 0;
+    string algorithm;
+    string checkpointName;
+    string randomState;
+    uint64_t seed = 0;
+    size_t evaluations = 0;
     double bestFitness = 0.0;
     double elapsedSeconds = 0.0;
     double maskSigma = 0.0;
     double networkSigma = 0.0;
-    std::size_t maskAttempts = 0;
-    std::size_t maskSuccesses = 0;
-    std::size_t networkAttempts = 0;
-    std::size_t networkSuccesses = 0;
+    size_t maskAttempts = 0;
+    size_t maskSuccesses = 0;
+    size_t networkAttempts = 0;
+    size_t networkSuccesses = 0;
     bool nextBlockMask = true;
 };
 
-}  // namespace morphing
+}
