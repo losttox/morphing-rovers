@@ -4,6 +4,7 @@ Requests and responses are one line each. Chromosomes are one comma-separated
 field encoded with 17 significant digits, so C++ needs no JSON dependency.
 
 Requests:
+  INFO <id>
   EXAMPLE <id>
   EVALUATE <id> <count> <comma-separated chromosome>
   SAVE <id> <name> <fitness> <count> <comma-separated chromosome>
@@ -11,6 +12,7 @@ Requests:
   QUIT <id>
 
 Responses:
+  BOUNDS <id> OK <count> <integer_count> <lower CSV> <upper CSV>
   CHROMOSOME <id> OK <fitness> <count> <comma-separated chromosome>
   RESULT <id> OK <fitness|BYE>
   RESULT <id> ERR <message>
@@ -34,6 +36,15 @@ def handle_line(bridge: EvaluatorBridge, line: str) -> tuple[str, bool]:
     request_id = fields[1] if len(fields) > 1 else "?"
 
     try:
+        if command == "INFO" and len(fields) == 2:
+            lower = format_chromosome(bridge.lower)
+            upper = format_chromosome(bridge.upper)
+            response = (
+                f"BOUNDS\t{request_id}\tOK\t{bridge.dimension}\t{bridge.integer_count}\t"
+                f"{lower}\t{upper}"
+            )
+            return response, False
+
         if command == "EXAMPLE" and len(fields) == 2:
             chromosome, score = bridge.example_and_fitness()
             response = (
