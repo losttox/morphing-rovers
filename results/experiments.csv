@@ -1,1 +1,3 @@
 algorithm,seed,evaluation_budget,best_fitness,elapsed_seconds,notes
+random_search,42,1,7.9844532012939453,137.13479179999999,"Uniform sampling within evaluator bounds; baseline retained"
+evolution_strategy,42,1,7.9844532012939453,122.7138753,"Example-seeded blockwise antithetic ES; integer hyperparameters fixed"

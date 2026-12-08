@@ -1,1 +1,3 @@
 algorithm,seed,evaluation,best_fitness,elapsed_seconds
+random_search,42,1,7.9844532012939453,137.00293099999999
+evolution_strategy,42,1,7.9844532012939453,122.5550913
