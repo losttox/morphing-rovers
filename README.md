@@ -26,6 +26,64 @@ blockwise antithetic Evolution Strategy.
 
 The root `.venv/` is the Python 3.12 environment and is ignored by Git.
 
+## First run, step by step
+
+1. Clone the repository if you do not already have it:
+
+   ```sh
+   git clone https://github.com/losttox/morphing-rovers.git
+   cd morphing-rovers
+   ```
+
+2. Install Python 3.12, CMake, and a C++17 compiler. On macOS, install Xcode
+   Command Line Tools as the compiler toolchain. The build scripts install the
+   Python packages and create the ignored `.venv/` and `build/` folders; they
+   do not install system compilers or CMake.
+
+3. Build on your platform from the repository root:
+
+   **Windows PowerShell**
+
+   ```powershell
+   .\scripts\build_windows.bat
+   ```
+
+   **macOS Terminal**
+
+   ```sh
+   bash scripts/build_macos.sh
+   ```
+
+   The scripts compile the C++ program and run the tests. The Python evaluator
+   test runs the official 30-scenario example and may take over a minute.
+
+4. Run the example baseline, then choose either optimizer. On Windows, use the
+   executable path printed by the build script (commonly
+   `build\Release\morphing_optimizer.exe`):
+
+   ```powershell
+   .\build\Release\morphing_optimizer.exe --algorithm baseline
+   .\build\Release\morphing_optimizer.exe --algorithm random --budget 1 --seed 42
+   .\build\Release\morphing_optimizer.exe --algorithm es --budget 1 --seed 42
+   ```
+
+   On macOS:
+
+   ```sh
+   ./build/morphing_optimizer --algorithm baseline
+   ./build/morphing_optimizer --algorithm random --budget 1 --seed 42
+   ./build/morphing_optimizer --algorithm es --budget 1 --seed 42
+   ```
+
+   Each candidate uses all 30 official scenarios. Start with a small budget;
+   higher budgets can take a long time. The command prints the actual
+   evaluation count, best fitness, and elapsed search time.
+
+5. Find the best chromosomes in `results/checkpoints/`, scores in
+   `results/fitness_history.csv`, and run summaries in
+   `results/experiments.csv`. Resume an Evolution Strategy run by adding
+   `--resume es-seed-42-state` and raising the budget to the desired total.
+
 ## Setup
 
 Install Python 3.12, CMake, and a C++17 compiler (Visual Studio Build Tools or
