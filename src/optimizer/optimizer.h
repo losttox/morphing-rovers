@@ -7,9 +7,9 @@
 #include <string>
 #include <vector>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 class EvaluatorClient;
 

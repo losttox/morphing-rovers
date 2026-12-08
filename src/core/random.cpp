@@ -3,9 +3,9 @@
 #include <stdexcept>
 #include <sstream>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 double Random::uniform(double low, double high) {
     if (low > high) throw invalid_argument("uniform() requires low <= high");

@@ -4,9 +4,9 @@
 #include <random>
 #include <string>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 class Random {
 public:

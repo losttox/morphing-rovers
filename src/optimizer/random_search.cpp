@@ -11,9 +11,9 @@
 #include <utility>
 #include <cmath>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 SearchResult RandomSearch::run(EvaluatorClient& evaluator,
                                const EvaluatedChromosome& baseline,

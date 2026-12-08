@@ -2,9 +2,9 @@
 
 #include "optimizer/optimizer.h"
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 struct EvaluatedChromosome;
 

@@ -21,9 +21,9 @@
 #include <unistd.h>
 #endif
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 namespace {
 
 vector<string> splitTabs(const string& line) {

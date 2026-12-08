@@ -5,9 +5,9 @@
 #include <string>
 #include <utility>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 void ProblemBounds::validate() const {
     if (lower.size() != upper.size() || lower.size() != kChromosomeSize) {

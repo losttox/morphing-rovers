@@ -4,9 +4,9 @@
 #include <random>
 #include <vector>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 constexpr size_t kMaskParameters = 484;
 constexpr size_t kNetworkParameters = 18'642;

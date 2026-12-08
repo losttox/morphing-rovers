@@ -7,9 +7,9 @@
 #include <memory>
 #include <string>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 struct EvaluatedChromosome {
     Chromosome chromosome;

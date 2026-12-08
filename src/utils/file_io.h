@@ -6,9 +6,9 @@
 #include <filesystem>
 #include <string>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 void appendFitnessHistory(const filesystem::path& projectRoot,
                           const string& algorithm, uint64_t seed,

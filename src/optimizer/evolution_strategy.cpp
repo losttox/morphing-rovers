@@ -13,9 +13,9 @@
 #include <utility>
 #include <vector>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 namespace {
 
 double rootMeanSquare(const vector<double>& values, size_t begin, size_t end) {

@@ -153,20 +153,41 @@ that is not Python 3.12 rather than silently replacing it.
 ## Run
 
 From the project root in PowerShell, use the executable path printed by the
-Windows build script. For an MSYS2 MinGW build:
+Windows build script. For an MSYS2 MinGW build, the executable is under
+`build-mingw`.
+
+### Quick check
 
 ```powershell
 .\build-mingw\morphing_optimizer.exe --algorithm baseline
+.\build-mingw\morphing_optimizer.exe --algorithm random --budget 1 --seed 42
+.\build-mingw\morphing_optimizer.exe --algorithm es --budget 1 --seed 42
+```
+
+These are smoke checks. With a budget of one, either search may keep the
+official example's score of 7.9844532.
+
+### Search for a lower fitness
+
+Give both algorithms the same larger budget to compare them. These are the
+commands used in our 10-candidate run:
+
+```powershell
 .\build-mingw\morphing_optimizer.exe --algorithm random --budget 10 --seed 42
 .\build-mingw\morphing_optimizer.exe --algorithm es --budget 10 --seed 42
 ```
 
+In this run, Random Search kept the example at 7.9844532, while Evolution
+Strategy reached 5.1905298. That is our best result so far, but it did not get
+below 5 and a larger budget or another seed may give a different result.
+Each candidate is evaluated across all 30 official scenarios, so longer runs
+can take several minutes. The baseline command evaluates and saves the official
+example; searches load it as the incumbent if it is already saved.
+
 Visual Studio and Ninja builds use their own corresponding `build-*` folder;
 Visual Studio also places the executable under the configuration subfolder.
-The baseline command evaluates and saves the official example. Search commands
-load that cached baseline when available; otherwise they evaluate it first.
-Their budgets count new candidates, and each candidate uses the official full
-30-scenario evaluator.
+Search budgets count new candidates. Search commands load the saved baseline if
+it is available; otherwise they evaluate it first.
 
 Resume a run by passing its state-file name without the `.state` extension:
 
@@ -194,8 +215,6 @@ minute on a CPU. Run summaries go to `results/experiments.csv`; per-candidate
 incumbent history goes to `results/fitness_history.csv`. The current graph is
 `results/fitness_comparison.png`.
 
-The checked-in comparison is a **one-candidate smoke run per algorithm**. Both
-kept the official baseline at 7.9844532, so this run validates integration,
-logging, and checkpointing; it does not establish which optimizer performs
-better. See `docs/algorithms.md` and `docs/complexity.md` before choosing a
-larger evaluation budget.
+This small comparison does not establish which optimizer performs better.
+Use several seeds and larger, equal budgets for a meaningful comparison. See
+`docs/algorithms.md` and `docs/complexity.md` before choosing a larger budget.

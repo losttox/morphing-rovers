@@ -11,9 +11,8 @@
 #include <stdexcept>
 #include <string>
 
-using namespace std;
-
 namespace {
+using namespace std;
 
 struct Arguments {
     filesystem::path root = filesystem::current_path();

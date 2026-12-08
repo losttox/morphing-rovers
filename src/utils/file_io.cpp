@@ -8,9 +8,9 @@
 #include <stdexcept>
 #include <string>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 namespace {
 
 ofstream openAppend(const filesystem::path& path, const char* header) {

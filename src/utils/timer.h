@@ -2,9 +2,9 @@
 
 #include <chrono>
 
-using namespace std;
-
 namespace morphing {
+
+using namespace std;
 
 class Timer {
 public:
