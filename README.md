@@ -35,9 +35,11 @@ install the pinned Python packages for you.
 
 ### Windows
 
-From PowerShell at the project root:
+From the project root, either double-click `scripts\build_windows.bat` or run
+the PowerShell script directly:
 
 ```powershell
+.\scripts\build_windows.bat
 powershell -ExecutionPolicy Bypass -File .\scripts\build_windows.ps1
 ```
 
