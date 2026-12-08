@@ -28,8 +28,36 @@ The root `.venv/` is the Python 3.12 environment and is ignored by Git.
 
 ## Setup
 
-Install a C++17 compiler and CMake, then install the pinned Python packages in
-the root virtual environment:
+Install Python 3.12, CMake, and a C++17 compiler (Visual Studio Build Tools or
+MinGW on Windows; Xcode Command Line Tools or another Clang toolchain on macOS).
+The platform scripts below create the ignored `.venv/` and `build/` folders and
+install the pinned Python packages for you.
+
+### Windows
+
+From PowerShell at the project root:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\build_windows.ps1
+```
+
+The script builds the Release executable and runs the C++ and Python evaluator
+tests. Add `-SkipEvaluatorTest` to skip the full 30-scenario Python check.
+
+### macOS
+
+Install Python 3.12, CMake, and Xcode Command Line Tools, then run:
+
+```sh
+bash scripts/build_macos.sh
+```
+
+The script builds the native macOS executable and runs both test groups. Set
+`SKIP_EVALUATOR_TEST=1` to skip the full evaluator check.
+
+### Manual setup
+
+If you prefer to set up the folders yourself:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -40,7 +68,8 @@ cmake --build build --config Release
 
 If `.venv/` already exists, skip its creation step. The evaluator bridge uses
 the root environment; `evaluator/requirements.txt` refers to the same pinned
-requirements.
+requirements. Both platform scripts reject a pre-existing virtual environment
+that is not Python 3.12 rather than silently replacing it.
 
 ## Run
 
