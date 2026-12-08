@@ -11,6 +11,7 @@ add_executable(morphing_optimizer
     src/core/random.cpp
     src/optimizer/selection.cpp
     src/optimizer/random_search.cpp
+    src/optimizer/evolution_strategy.cpp
     src/utils/evaluator_client.cpp
     src/utils/file_io.cpp
     src/utils/timer.cpp
@@ -33,4 +34,11 @@ if(BUILD_TESTING)
     )
     target_include_directories(test_selection PRIVATE src)
     add_test(NAME fitness_selection COMMAND test_selection)
+
+    add_executable(test_file_io
+        tests/test_file_io.cpp
+        src/utils/file_io.cpp
+    )
+    target_include_directories(test_file_io PRIVATE src)
+    add_test(NAME checkpoint_state_io COMMAND test_file_io)
 endif()
